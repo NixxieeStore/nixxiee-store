@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Point Blank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+        body { background:#001a33; color:white; min-height:100vh; padding-bottom:180px; }
+        .cover-photo { width:100%; height:150px; background:#001a33; position:relative; -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%); mask-image: linear-gradient(to bottom, black 60%, transparent 100%); }
+        .cover-photo img { width:100%; height:100%; object-fit:cover; }
+        .btn-back { position:absolute; top:15px; left:15px; width:35px; height:35px; background:rgba(0,0,0,0.5); border-radius:50%; color:white; display:flex; align-items:center; justify-content:center; text-decoration:none; z-index:10; }
+        .banner-wrapper { position:relative; width:100%; padding:50px 15px 10px; text-align:center; background-color:#001a33; background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 16c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zm0-2c3.314 0 6-2.686 6-6s-2.686-6-6-6-6 2.686-6 6 2.686 6 6 6zm33.414-6l5.95-5.95L45.95.636 40 6.586l-5.95-5.95-1.414 1.414L38.586 8l-5.95 5.95 1.414 1.414L40 9.414l5.95 5.95 1.414-1.414L41.414 8zM40 48c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zm0-2c3.314 0 6-2.686 6-6s-2.686-6-6-6-6 2.686-6 6 2.686 6 6 6zM9.414 40l5.95-5.95-1.414-1.414L8 38.586l-5.95-5.95-1.414 1.414L6.586 40l-5.95 5.95 1.414 1.414L8 41.414l5.95 5.95 1.414-1.414L9.414 40z' fill='%23ffffff' fill-opacity='0.06' fill-rule='evenodd'/%3E%3C/svg%3E"); border-bottom:1px solid #004080; }
+        .logo-game { width:100px; height:100px; border-radius:20px; background:#fff; position:absolute; top:-50px; left:50%; transform:translateX(-50%); overflow:hidden; z-index:5; }
+        .logo-game img { width:100%; height:100%; object-fit:cover; }
+        .title-ff { font-weight:700; font-size:20px; margin-top:5px; } 
+        .sub-ff { font-size:11px; color:#a0c0ff; margin-bottom:15px; }
+        .status-container { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; padding:10px 15px; }
+        .status-text { font-size:10px; color:#ccc; font-weight:600; display:flex; align-items:center; gap:4px; }
+        .main-content { padding:15px; }
+        .card { background:#002d59; padding:15px; border-radius:15px; border:1px solid #004080; margin-bottom:15px; }
+        .card-title { font-weight:600; font-size:13px; margin-bottom:15px; display: block; }
+        input { width:100%; padding:12px; border-radius:12px; border:1px solid #004080; background:#001a33; color:white; margin-top:8px; outline:none; }
+        .grid-nominal { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .nominal-item { border:1px solid #004080; padding:12px; border-radius:12px; text-align:left; background:#001a33; cursor:pointer; position:relative; }
+        .nominal-item b { font-size:11px; display:block; margin-bottom:2px; }
+        .nominal-item span { color:#3897f0; font-weight:700; font-size:10px; }
+        .nominal-item.active { border-color:#3897f0; background:rgba(56, 151, 240, 0.15); }
+        .grid-payment { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:5px; }
+        .payment-item { border:1px solid #004080; padding:10px; border-radius:12px; text-align:center; background:#001a33; cursor:pointer; font-size:12px; color:white; }
+        .payment-item.active { border-color:#3897f0; background:rgba(56, 151, 240, 0.15); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: #002d59; width: 90%; max-width: 400px; padding: 20px; border-radius: 15px; border: 1px solid #004080; max-height: 80vh; overflow-y: auto; }
+        .btn-bayar-trigger { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #3897f0; background: #001a33; color: #3897f0; font-weight: 700; cursor: pointer; text-align: center; }
+        .footer-fixed { position:fixed; bottom:0; left:0; right:0; background:#001a33; padding:15px; border-top:1px solid #004080; z-index:100; }
+        #order-summary { font-size:12px; color:#a0c0ff; text-align:center; margin-bottom:10px; padding:8px; background:rgba(0, 45, 89, 0.5); border-radius:12px; border:1px dashed #004080; }
+        .btn-pesan { background:linear-gradient(90deg, #007bff, #00d4ff); color:#fff; padding:14px; border-radius:12px; text-align:center; font-weight:700; cursor:pointer; box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3); }
+    </style>
+</head>
+<body>
+    <div class="cover-photo"><a href="index.html" class="btn-back">←</a><img src="sampulpb.jpg" alt="Sampul"></div>
+    <div class="banner-wrapper">
+        <div class="logo-game"><img src="pb.jpg" alt="PB"></div>
+        <div class="title-ff">Point Blank</div>
+        <div class="sub-ff">Zepetto</div>
+    </div>
+    <div class="status-container">
+        <div class="status-text">⚡ Proses Cepat</div>
+        <div class="status-text">🕒 24/7</div>
+        <div class="status-text"><i class="fas fa-check-circle" style="color: #3897f0;"></i> Aman 100%</div>
+    </div>
+    <div class="main-content">
+        <div class="card">
+            <div class="card-title">1. Input ID Akun Kamu! 📋</div>
+            <input type="text" id="uid" placeholder="User ID" oninput="window.updateSummary()">
+        </div>
+        <div class="card">
+            <div class="card-title">2. Pilih Nominal Cash 💎</div>
+            <div class="grid-nominal">
+                <div class="nominal-item" onclick="window.selectNominal(this, '1200 PB Cash')"> <b>1200 PB Cash 💎</b> <span>Rp 9.000</span> </div>
+                <div class="nominal-item" onclick="window.selectNominal(this, '2400 PB Cash')"> <b>2400 PB Cash 💎</b> <span>Rp 18.350</span> </div>
+                <div class="nominal-item" onclick="window.selectNominal(this, '6000 PB Cash')"> <b>6000 PB Cash 💎</b> <span>Rp 44.410</span> </div>
+                <div class="nominal-item" onclick="window.selectNominal(this, '12000 PB Cash')"> <b>12000 PB Cash 💎</b> <span>Rp 90.147</span> </div>
+                <div class="nominal-item" onclick="window.selectNominal(this, '24000 PB Cash')"> <b>24000 PB Cash 💎</b> <span>Rp 180.500</span> </div>
+                <div class="nominal-item" onclick="window.selectNominal(this, '36000 PB Cash')"> <b>36000 PB Cash 💎</b> <span>Rp 271.000</span> </div>
+                <div class="nominal-item" onclick="window.selectNominal(this, '60000 PB Cash')"> <b>60000 PB Cash 💎</b> <span>Rp 450.500</span> </div>
+            </div>
+        </div>
+        <div class="card" id="section-wa">
+            <div class="card-title">3. Kontak WhatsApp 📱</div>
+            <input type="number" id="whatsapp" placeholder="Nomor WhatsApp" oninput="window.updateSummary()" inputmode="numeric">
+        </div>
+        <div class="card">
+            <div class="card-title">4. Metode Pembayaran 💳</div>
+            <button class="btn-bayar-trigger" onclick="document.getElementById('modalPayment').style.display='flex'">Bayar Sekarang 💳</button>
+        </div>
+        <div id="modalPayment" class="modal">
+            <div class="modal-content">
+                <div class="card-title" style="display:flex; justify-content:space-between; color:white;">Pilih Pembayaran <span onclick="document.getElementById('modalPayment').style.display='none'" style="cursor:pointer;">✕</span></div>
+                <div class="grid-payment">
+                    <div class="payment-item" onclick="window.selectPayment(this, 'DANA')">DANA<br><span style="font-size:9px; opacity:0.8;">+Biaya Admin</span></div>
+                    <div class="payment-item" onclick="window.selectPayment(this, 'GOPAY')">GOPAY<br><span style="font-size:9px; opacity:0.8;">+Biaya Admin</span></div>
+                    <div class="payment-item" onclick="window.selectPayment(this, 'OVO')">OVO<br><span style="font-size:9px; opacity:0.8;">+Biaya Admin</span></div>
+                    <div class="payment-item" onclick="window.selectPayment(this, 'QRIS')">QRIS<br><span style="font-size:9px; opacity:0.8;">(Gratis Admin)</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <img src="pp.png" alt="Logo" style="width: 80px; height: 80px; margin: 0 auto 10px; display: block; border-radius: 15px;">
+            <div style="font-size: 11px; color: #a0c0ff; line-height: 1.6; text-align: justify;">
+                Nixxiee Store Tempat Top Up Games Termurah dan Sahabat Para Gamers Penuhi Kebutuhan Gaming Mu Bersama Nixxiee Store. Store Specialist Game No.1 Murah, Aman, Terpercaya Dan Legal 100% (Open 24 Jam). Nixxiee Store Sahabat Para Gamers Kami berdedikasi untuk menyediakan layanan terbaik dan terus menerus inovatif untuk memenuhi kebutuhan gamers. Jangan lewatkan kesempatan untuk mengikuti kami di sosial media dan tetap update dengan informasi terbaru, tips, trik, dan promo-promo menarik lainnya. Jadilah bagian dari komunitas gamers terbesar dan terpercaya dengan Nixxiee Store!
+            </div>
+        </div>
+    </div>
+    <div class="footer-fixed">
+        <div id="order-summary">⚠️ Lengkapi ID, Produk, WA & Bayar</div>
+        <div class="btn-pesan" onclick="window.prosesPesan()">Pesan Sekarang! 🛒</div>
+    </div>
+       <script>
+        window.selectedProduct = ""; window.selectedPayment = ""; 
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', function() { setTimeout(() => { this.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300); });
+        });
+        
+        window.selectNominal = function(element, productName) {
+            document.querySelectorAll('.nominal-item').forEach(item => { item.classList.remove('active'); });
+            element.classList.add('active'); 
+            
+            // Mengambil harga dari span
+            const price = element.querySelector('span') ? element.querySelector('span').innerText : "";
+            window.selectedProduct = productName + " (" + price + ")"; 
+            
+            window.updateSummary();
+            document.getElementById('section-wa').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        window.selectPayment = function(element, method) {
+            document.querySelectorAll('.payment-item').forEach(item => { item.classList.remove('active'); });
+            element.classList.add('active'); window.selectedPayment = method; window.updateSummary();
+            document.getElementById('modalPayment').style.display = 'none';
+        }
+        
+        window.updateSummary = function() {
+            const uid = document.getElementById('uid').value;
+            const wa = document.getElementById('whatsapp').value;
+            const summaryDiv = document.getElementById('order-summary');
+            if (uid && wa && window.selectedProduct && window.selectedPayment) {
+                summaryDiv.innerHTML = `✅ ${window.selectedProduct} | Klik Pesan Sekarang`;
+                summaryDiv.style.color = "#3897f0";
+            } else {
+                summaryDiv.innerHTML = `⚠️ Lengkapi ID, Produk, WA & Bayar`;
+                summaryDiv.style.color = "#ff6b6b";
+            }
+        }
+        
+        window.prosesPesan = function() {
+            const uid = document.getElementById('uid').value;
+            const wa = document.getElementById('whatsapp').value;
+            if (!uid || !wa || !window.selectedProduct || !window.selectedPayment) {
+                alert("⚠️ Mohon lengkapi semua data!");
+            } else {
+                const text = `Halo Admin Nixxiee Store, saya mau order Top Up!%0A%0A` +
+                             `🎮 *Game:* Point Blank%0A` +
+                             `---%0A` +
+                             `${uid}%0A` +
+                             `---%0A` +
+                             `💎 *Order:* ${window.selectedProduct}%0A` +
+                             `💳 *Metode:* ${window.selectedPayment}%0A` +
+                             `📱 *WA:* ${wa}%0A%0A` +
+                             `Mohon kirimkan detail pembayarannya ya, Min! ✨`;
+                             
+                window.open(`https://wa.me/6283849183905?text=${text}`, '_blank');
+            }
+        }
+    </script>
+
+</body>
+</html>

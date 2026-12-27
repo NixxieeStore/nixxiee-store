@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nixxiee Store - Layanan Lengkap</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+        body { background:#001a33; color:white; min-height:100vh; padding-bottom:180px; }
+        .banner-wrapper { position:relative; width:100%; padding:40px 15px; text-align:center; background-color:#001a33; background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 16c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zm0-2c3.314 0 6-2.686 6-6s-2.686-6-6-6-6 2.686-6 6 2.686 6 6 6zm33.414-6l5.95-5.95L45.95.636 40 6.586l-5.95-5.95-1.414 1.414L38.586 8l-5.95 5.95 1.414 1.414L40 9.414l5.95 5.95 1.414-1.414L41.414 8zM40 48c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zm0-2c3.314 0 6-2.686 6-6s-2.686-6-6-6-6 2.686-6 6 2.686 6 6 6zM9.414 40l5.95-5.95-1.414-1.414L8 38.586l-5.95-5.95-1.414 1.414L6.586 40l-5.95 5.95 1.414 1.414L8 41.414l5.95 5.95 1.414-1.414L9.414 40z' fill='%23ffffff' fill-opacity='0.06' fill-rule='evenodd'/%3E%3C/svg%3E"); border-bottom:1px solid #004080; }
+        .logo-img { width: 100px; height: 100px; border-radius: 50%; border: 3px solid #3897f0; margin-bottom: 15px; object-fit: cover; }
+        .status-container { display:flex; justify-content:center; gap:15px; padding:10px; margin-bottom:10px; }
+        .status-text { font-size:10px; color:#ccc; display:flex; align-items:center; gap:4px; font-weight:600; }
+        .main-content { padding:15px; }
+        .card { background:#002d59; padding:15px; border-radius:15px; border:1px solid #004080; margin-bottom:15px; }
+        .card-title { font-weight:600; font-size:13px; margin-bottom:10px; display:block; }
+        input, select { width:100%; padding:12px; border-radius:12px; border:1px solid #004080; background:#001a33; color:white; margin-top:8px; outline:none; }
+        .grid-container { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+        .item-card { border:1px solid #004080; padding:12px; border-radius:12px; text-align:center; background:#001a33; cursor:pointer; }
+        .item-card b { font-size:11px; display:block; }
+        .item-card span { color:#3897f0; font-weight:700; font-size:10px; display:block; margin-top:2px; }
+        .item-card .fee { font-size:9px; color:#ff6b6b; margin-top:2px; display:block; }
+        .item-card.active { border-color:#3897f0; background:rgba(56, 151, 240, 0.15); }
+        .footer-fixed { position:fixed; bottom:0; left:0; right:0; background:#001a33; padding:15px; border-top:1px solid #004080; z-index:100; }
+        .btn-pesan { background:linear-gradient(90deg, #007bff, #00d4ff); color:#fff; padding:14px; border-radius:12px; text-align:center; font-weight:700; cursor:pointer; }
+    </style>
+</head>
+<body>
+    <div class="banner-wrapper"><img src="pp.png" alt="Logo" class="logo-img"><div style="font-weight:700; font-size:22px;">Nixxiee Store ⚡</div></div>
+    
+    <div class="status-container">
+        <div class="status-text">🚀 Proses Cepat</div>
+        <div class="status-text">🕒 24 Jam</div>
+        <div class="status-text">🛡️ Aman 100%</div>
+    </div>
+
+    <div class="main-content">
+        <div class="card" id="step1">
+            <div class="card-title">1. Pilih Layanan 📋</div>
+            <select id="kategori" onchange="updateProviderList()">
+                <option value="">-- Pilih Kategori --</option>
+                <option value="Pulsa">Pulsa Reguler</option>
+                <option value="Kuota">Paket Data</option>
+                <option value="PLN">Token PLN</option>
+            </select>
+            <select id="provider" onchange="showNominal()" style="display:none; margin-top:10px;"></select>
+        </div>
+
+        <div class="card" id="step2">
+            <div class="card-title">Nomor Tujuan / ID Pelanggan 📱</div>
+            <input type="number" id="tujuan" placeholder="Masukkan nomor/ID..." oninput="updateSummary()">
+        </div>
+
+        <div class="card" id="step3">
+            <div class="card-title">2. Pilih Nominal 💎</div>
+            <div id="list-nominal" class="grid-container"></div>
+        </div>
+
+        <div class="card" id="step4">
+            <div class="card-title">3. Metode Pembayaran 💳</div>
+            <div id="list-payment" class="grid-container"></div>
+        </div>
+
+        <div class="card" id="step5">
+            <div class="card-title">4. Kontak WhatsApp 📱</div>
+            <input type="number" id="whatsapp" placeholder="Nomor WhatsApp" oninput="updateSummary()">
+        </div>
+
+        <div class="card" style="text-align: center;">
+            <img src="pp.png" alt="Logo" style="width: 80px; height: 80px; border-radius: 50%; border: 2px solid #3897f0; margin-bottom: 10px;">
+            <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px;">Nixxiee Store</div>
+            <div style="font-size: 11px; color: #a0c4ff; line-height: 1.6; text-align: justify;">
+                <b>Nixxiee Store</b> tempat Top Up Games Termurah dan Sahabat Para Gamers. Store Specialist Game No.1 Murah, Aman, Terpercaya Dan Legal 100% (Open 24 Jam). Jangan lewatkan kesempatan untuk mengikuti kami di sosial media dan tetap update dengan informasi terbaru, tips, trik, dan promo-promo menarik lainnya!
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-fixed"><div id="order-summary" style="font-size:12px; color:#ff6b6b; text-align:center; margin-bottom:10px; padding:8px; background:rgba(0,45,89,0.5); border-radius:12px; border:1px dashed #004080;">⚠️ Lengkapi data!</div><div class="btn-pesan" onclick="prosesPesan()">Pesan Sekarang! 🛒</div></div>
+
+    <script>
+    // 1. Ambil data dari URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const produkDariIndex = urlParams.get('produk'); 
+
+    // 2. Set Kategori otomatis saat halaman dimuat
+    window.onload = function() {
+        if (produkDariIndex) {
+            const katSelect = document.getElementById('kategori');
+            const provSelect = document.getElementById('provider');
+            
+            if (['Telkomsel', 'Indosat', 'XL', 'Axis', 'Tri', 'Smartfren'].includes(produkDariIndex)) {
+                katSelect.value = "Pulsa";
+                updateProviderList();
+                provSelect.value = produkDariIndex;
+            } else if (produkDariIndex.includes('PLN')) {
+                katSelect.value = "PLN";
+                updateProviderList();
+            }
+            showNominal();
+        }
+    };
+
+    // --- (Paste fungsi-fungsi lo yang lama di bawah sini: updateProviderList, showNominal, addNominal, updateSummary, prosesPesan) ---
+    // Pastikan semua fungsi yang lama lo ikut sertakan di sini supaya sistemnya tetap jalan.
+    
+    document.querySelectorAll('input, select').forEach(i => i.addEventListener('focus', () => setTimeout(() => i.scrollIntoView({ behavior:'smooth', block:'center' }), 300)));
+    
+    const payments = [{name:"DANA", fee:"(+admin)"}, {name:"GOPAY", fee:"(+admin)"}, {name:"OVO", fee:"(+admin)"}, {name:"QRIS", fee:"(tanpa admin)"}];
+    const payContainer = document.getElementById('list-payment');
+    payments.forEach(p => {
+        const div = document.createElement('div');
+        div.className = "item-card";
+        div.innerHTML = `<b>${p.name}</b><span class="fee">${p.fee}</span>`;
+        div.onclick = function() {
+            document.querySelectorAll('#list-payment .item-card').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            window.selectedPayment = p.name;
+            updateSummary();
+            document.getElementById('step5').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        payContainer.appendChild(div);
+    });
+
+    function updateProviderList() {
+        const kat = document.getElementById('kategori').value;
+        const provSelect = document.getElementById('provider');
+        document.getElementById('list-nominal').innerHTML = "";
+        if (kat === "Pulsa" || kat === "Kuota") {
+            provSelect.style.display = "block";
+            provSelect.innerHTML = `<option value="">-- Pilih Provider --</option><option value="Telkomsel">Telkomsel</option><option value="Indosat">Indosat</option><option value="XL">XL</option><option value="Axis">Axis</option><option value="Tri">Tri</option><option value="Smartfren">Smartfren</option>`;
+        } else if (kat === "PLN") {
+            provSelect.style.display = "none";
+            showNominal();
+        }
+        document.getElementById('step2').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function showNominal() {
+        const kat = document.getElementById('kategori').value;
+        const prov = document.getElementById('provider').value;
+        document.getElementById('list-nominal').innerHTML = "";
+        const data = {
+            "Telkomsel": [["5rb", "6.500"], ["10rb", "11.500"], ["50rb", "51.500"], ["100rb", "101.500"], ["200rb", "201.500"], ["500rb", "501.500"], ["1Jt", "1.001.500"]],
+            "Indosat": [["5rb", "6.000"], ["10rb", "11.000"], ["50rb", "51.000"], ["100rb", "101.000"], ["200rb", "201.000"], ["500rb", "501.000"], ["1Jt", "1.001.000"]],
+            "XL": [["5rb", "6.200"], ["10rb", "11.200"], ["50rb", "51.200"], ["100rb", "101.200"], ["200rb", "201.200"], ["500rb", "501.200"], ["1Jt", "1.001.200"]],
+            "Axis": [["5rb", "5.800"], ["10rb", "10.800"], ["50rb", "50.800"], ["100rb", "100.800"], ["200rb", "200.800"], ["500rb", "500.800"]],
+            "Tri": [["5rb", "5.900"], ["10rb", "10.900"], ["50rb", "50.900"], ["100rb", "100.900"], ["200rb", "200.900"], ["500rb", "500.900"]],
+            "Smartfren": [["5rb", "6.100"], ["10rb", "11.100"], ["50rb", "51.100"], ["100rb", "101.100"], ["200rb", "201.100"], ["500rb", "501.100"]]
+        };
+        if(data[prov]) data[prov].forEach(i => addNominal(i[0], i[1]));
+        else if(kat === "PLN") [["20rb", "21.500"], ["50rb", "51.500"], ["100rb", "101.500"], ["200rb", "201.500"], ["500rb", "501.500"], ["1Jt", "1.001.500"]].forEach(i => addNominal(i[0], i[1]));
+        document.getElementById('step3').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function addNominal(name, price) {
+        const div = document.createElement('div');
+        div.className = "item-card";
+        div.innerHTML = `<b>${name}</b><span>Rp ${price}</span>`;
+        div.onclick = function() {
+            document.querySelectorAll('#list-nominal .item-card').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            window.selectedProduct = name + " Rp " + price;
+            updateSummary();
+            document.getElementById('step4').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        document.getElementById('list-nominal').appendChild(div);
+    }
+
+    function updateSummary() {
+        const t = document.getElementById('tujuan').value;
+        const w = document.getElementById('whatsapp').value;
+        const sum = document.getElementById('order-summary');
+        if (t && w && window.selectedProduct && window.selectedPayment) {
+            sum.innerHTML = `✅ ${window.selectedProduct} | ${window.selectedPayment}`;
+            sum.style.color = "#3897f0";
+        }
+    }
+    function prosesPesan() {
+        const t = document.getElementById('tujuan').value;
+        const w = document.getElementById('whatsapp').value;
+        if (!t || !w || !window.selectedProduct || !window.selectedPayment) { alert("⚠️ Lengkapi semua data!"); return; }
+        window.open(`https://wa.me/6283849183905?text=Order: ${window.selectedProduct}%0A%0APembayaran: ${window.selectedPayment}%0ATujuan: ${t}%0AWA: ${w}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
